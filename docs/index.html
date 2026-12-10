@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Interaktywny prototyp wpłaty i dostępności metod płatności.">
+  <title>Prototyp wpłaty</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./reference.css">
+  <link rel="stylesheet" href="./presentation.css">
+  <script defer src="./prototype.js"></script>
+</head>
+<body>
+  <header class="client-header">
+    <strong class="client-brand">Prototyp wpłaty</strong>
+    <nav class="client-nav" aria-label="Widoki prototypu">
+      <a href="#wplata" aria-current="page">Wpłata</a>
+      <a href="#metody-i-limity">Metody i limity</a>
+    </nav>
+  </header>
+
+  <main class="client-main">
+    <section class="client-layout" id="wplata" aria-labelledby="deposit-title">
+      <div class="client-intro">
+        <h1 id="deposit-title" tabindex="-1">Pierwsza wpłata</h1>
+        <p>Wybierz metodę i kwotę, by sprawdzić koszt przed zatwierdzeniem.</p>
+        <button type="button" class="client-button" id="open-demo" aria-haspopup="dialog">Stany prototypu</button>
+      </div>
+      <div class="comparison client-stage" aria-label="Interaktywny ekran pierwszej wpłaty">
+        <div class="preview revised-preview" id="funding-phone">
+          <div class="phone" id="phone" lang="en">
+            <header class="app-top" id="app-top"></header>
+            <div class="app-scroll" id="app-main"></div>
+            <footer class="app-footer" id="app-footer"></footer>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="client-layout" id="metody-i-limity" aria-labelledby="eligibility-title" hidden>
+      <div class="client-intro">
+        <h1 id="eligibility-title" tabindex="-1">Metody i limity</h1>
+        <p>Zobacz, jak kraj i weryfikacja wpływają na dostępne metody.</p>
+        <div class="scenario-picker">
+          <label for="scenario">Scenariusz</label>
+          <select id="scenario">
+            <optgroup label="Republika Południowej Afryki">
+              <option value="za-verify">Przed weryfikacją</option>
+              <option value="za">Po weryfikacji</option>
+              <option value="za-outage">Weryfikacja w toku</option>
+              <option value="za-blocked">Wpłata wymaga weryfikacji</option>
+              <option value="za-remaining">Pozostały limit konta</option>
+              <option value="za-unavailable">Metoda chwilowo niedostępna</option>
+              <option value="za-methods-error">Błąd pobrania metod</option>
+            </optgroup>
+            <optgroup label="Wielka Brytania">
+              <option value="gb">Wielka Brytania · po weryfikacji</option>
+            </optgroup>
+          </select>
+          <p id="scenario-note" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="comparison client-stage" aria-label="Interaktywny ekran metod i limitów">
+        <div class="preview revised-preview" id="eligibility-phone"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="client-footer">Przykładowe dane. Płatności są symulowane.</footer>
+
+  <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-title">
+    <div class="demo-inner">
+      <header class="demo-header">
+        <h2 id="demo-title">Stany prototypu</h2>
+        <button id="close-demo" type="button" class="quiet-button">Zamknij</button>
+      </header>
+      <div class="demo-states" role="group" aria-label="Przejdź do stanu">
+        <button type="button" data-demo-state="default">Stan domyślny</button>
+        <button type="button" data-demo-state="minimum">Kwota poniżej minimum</button>
+        <button type="button" data-demo-state="review">Podsumowanie wpłaty</button>
+        <button type="button" data-demo-state="declined">Odrzucona płatność</button>
+        <button type="button" data-demo-state="credited">Potwierdzenie wpłaty</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
