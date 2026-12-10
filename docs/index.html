@@ -8,40 +8,24 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./reference.css">
-  <link rel="stylesheet" href="./presentation.css?v=minimum">
-  <script defer src="./prototype.js"></script>
+  <link rel="stylesheet" href="./presentation.css?v=iphone14">
+  <script defer src="./prototype.js?v=iphone14"></script>
 </head>
 <body>
-  <header class="client-header">
-    <strong class="client-brand">Prototyp wpłaty</strong>
-    <nav class="client-nav" aria-label="Widoki prototypu">
-      <a href="#wplata" aria-current="page">Wpłata</a>
-      <a href="#metody-i-limity">Metody i limity</a>
-    </nav>
-  </header>
-
   <main class="client-main">
-    <section class="client-layout" id="wplata" aria-labelledby="deposit-title">
-      <div class="client-intro">
+    <div class="client-rail">
+      <nav class="client-nav" aria-label="Widoki prototypu">
+        <a href="#wplata" aria-current="page">Wpłata</a>
+        <a href="#metody-i-limity">Metody i limity</a>
+      </nav>
+      <section class="client-intro" id="deposit-panel" aria-labelledby="deposit-title">
         <h1 id="deposit-title" tabindex="-1">Pierwsza wpłata</h1>
-        <p>Wybierz metodę i kwotę, by sprawdzić koszt przed zatwierdzeniem.</p>
+        <p class="client-description">Wybierz metodę i kwotę, by sprawdzić koszt przed zatwierdzeniem.</p>
         <button type="button" class="client-button" id="open-demo" aria-haspopup="dialog">Stany prototypu</button>
-      </div>
-      <div class="comparison client-stage" aria-label="Interaktywny ekran pierwszej wpłaty">
-        <div class="preview revised-preview" id="funding-phone">
-          <div class="phone" id="phone" lang="en">
-            <header class="app-top" id="app-top"></header>
-            <div class="app-scroll" id="app-main"></div>
-            <footer class="app-footer" id="app-footer"></footer>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="client-layout" id="metody-i-limity" aria-labelledby="eligibility-title" hidden>
-      <div class="client-intro">
+      </section>
+      <section class="client-intro" id="methods-panel" aria-labelledby="eligibility-title" hidden>
         <h1 id="eligibility-title" tabindex="-1">Metody i limity</h1>
-        <p>Zobacz, jak kraj i weryfikacja wpływają na dostępne metody.</p>
+        <p class="client-description">Zobacz, jak kraj i weryfikacja wpływają na dostępne metody.</p>
         <div class="scenario-picker">
           <label for="scenario">Scenariusz</label>
           <select id="scenario">
@@ -60,14 +44,23 @@
           </select>
           <p id="scenario-note" aria-live="polite"></p>
         </div>
-      </div>
-      <div class="comparison client-stage" aria-label="Interaktywny ekran metod i limitów">
-        <div class="preview revised-preview" id="eligibility-phone"></div>
+      </section>
+      <p class="client-footer">Przykładowe dane. Płatności są symulowane.</p>
+    </div>
+    <section class="comparison client-stage" aria-label="Interaktywny prototyp w makiecie iPhone’a 14">
+      <div class="device-slot" id="device-slot">
+        <div class="device-mock revised-preview" id="device-mock">
+          <div class="phone" id="phone" lang="en">
+            <header class="app-top" id="app-top"></header>
+            <div class="app-scroll" id="app-main"></div>
+            <footer class="app-footer" id="app-footer"></footer>
+            <div class="device-home" aria-hidden="true"></div>
+          </div>
+          <div class="device-notch" aria-hidden="true"></div>
+        </div>
       </div>
     </section>
   </main>
-
-  <footer class="client-footer">Przykładowe dane. Płatności są symulowane.</footer>
 
   <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-title">
     <div class="demo-inner">

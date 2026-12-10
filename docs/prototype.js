@@ -555,10 +555,8 @@ demoDialog.addEventListener("click", event => {
   show("status");
 });
 
-const eligibilityPage = document.querySelector("#metody-i-limity");
-const fundingPage = document.querySelector("#wplata");
-const eligibilityPhone = document.querySelector("#eligibility-phone");
-const fundingPhone = document.querySelector("#funding-phone");
+const eligibilityPage = document.querySelector("#methods-panel");
+const fundingPage = document.querySelector("#deposit-panel");
 const scenarioControl = document.querySelector("#scenario");
 const scenarioNote = document.querySelector("#scenario-note");
 const scenarios = {
@@ -591,15 +589,15 @@ let eligibilitySession;
 
 function showPage(moveFocus = false) {
   const isEligibility = window.location.hash === "#metody-i-limity";
+  const wasEligibility = phone.dataset.purpose === "eligibility";
   fundingPage.hidden = isEligibility;
   eligibilityPage.hidden = !isEligibility;
   for (const link of document.querySelectorAll(".client-nav a")) {
     if (link.hash === (isEligibility ? "#metody-i-limity" : "#wplata")) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
-  if (isEligibility && phone.parentElement !== eligibilityPhone) {
+  if (isEligibility && !wasEligibility) {
     fundingSession = { ...state };
-    eligibilityPhone.append(phone);
     phone.dataset.purpose = "eligibility";
     if (eligibilitySession) {
       Object.assign(state, eligibilitySession);
@@ -608,9 +606,8 @@ function showPage(moveFocus = false) {
     } else {
       setEligibilityScenario("za-verify");
     }
-  } else if (!isEligibility && phone.parentElement === eligibilityPhone) {
+  } else if (!isEligibility && wasEligibility) {
     eligibilitySession = { ...state };
-    fundingPhone.append(phone);
     delete phone.dataset.purpose;
     Object.assign(state, fundingSession);
     render();
@@ -621,11 +618,28 @@ function showPage(moveFocus = false) {
   }
 }
 window.addEventListener("hashchange", () => showPage(true));
-new ResizeObserver(() => updateDepositDock()).observe(phone);
-if (window.visualViewport) {
-  const updateVisualHeight = () => document.documentElement.style.setProperty("--visual-height", `${window.visualViewport.height}px`);
-  window.visualViewport.addEventListener("resize", updateVisualHeight);
-  updateVisualHeight();
+
+const clientMain = document.querySelector(".client-main");
+const rail = document.querySelector(".client-rail");
+const stage = document.querySelector(".client-stage");
+const device = document.querySelector("#device-mock");
+const deviceSlot = document.querySelector("#device-slot");
+const stackedView = window.matchMedia("(max-width: 700px)");
+
+function fitDevice() {
+  const layout = getComputedStyle(clientMain);
+  const verticalPadding = parseFloat(layout.paddingTop) + parseFloat(layout.paddingBottom);
+  const controlsHeight = stackedView.matches ? rail.offsetHeight + parseFloat(layout.rowGap) : 0;
+  const availableHeight = document.documentElement.clientHeight - verticalPadding - controlsHeight;
+  const scale = Math.min(1, stage.clientWidth / device.offsetWidth, Math.max(.62, availableHeight / device.offsetHeight));
+  deviceSlot.style.setProperty("--device-scale", String(scale));
+  updateDepositDock();
 }
+
 render();
 showPage();
+fitDevice();
+window.addEventListener("resize", fitDevice, { passive: true });
+const deviceObserver = new ResizeObserver(fitDevice);
+deviceObserver.observe(stage);
+deviceObserver.observe(rail);
