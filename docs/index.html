@@ -7,9 +7,9 @@
   <title>Prototyp wpłaty</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="./style.css">
-  <link rel="stylesheet" href="./reference.css">
-  <link rel="stylesheet" href="./presentation.css?v=iphone14">
-  <script defer src="./prototype.js?v=iphone14"></script>
+  <link rel="stylesheet" href="./reference.css?v=starlight">
+  <link rel="stylesheet" href="./presentation.css?v=starlight">
+  <script defer src="./prototype.js?v=starlight"></script>
 </head>
 <body>
   <main class="client-main">
@@ -50,6 +50,10 @@
     <section class="comparison client-stage" aria-label="Interaktywny prototyp w makiecie iPhone’a 14">
       <div class="device-slot" id="device-slot">
         <div class="device-mock revised-preview" id="device-mock">
+          <div class="device-chassis" aria-hidden="true"></div>
+          <div class="device-keys" aria-hidden="true">
+            <i class="device-mute"></i><i class="device-volume-up"></i><i class="device-volume-down"></i><i class="device-power"></i>
+          </div>
           <div class="phone" id="phone" lang="en">
             <header class="app-top" id="app-top"></header>
             <div class="app-scroll" id="app-main"></div>
@@ -57,6 +61,7 @@
             <div class="device-home" aria-hidden="true"></div>
           </div>
           <div class="device-notch" aria-hidden="true"></div>
+          <div class="device-receiver" aria-hidden="true"></div>
         </div>
       </div>
     </section>

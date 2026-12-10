@@ -46,6 +46,7 @@ const appTop = document.querySelector("#app-top");
 const appMain = document.querySelector("#app-main");
 const appFooter = document.querySelector("#app-footer");
 let amountValidationTimer;
+const mockStatus = `<div class="mock-status" aria-hidden="true"><span>9:41</span><span class="mock-status-icons"><i class="mock-signal"></i><i class="mock-wifi"></i><i class="mock-battery"></i></span></div>`;
 
 const state = { profile: "za", amount: "", methodId: "visa", phase: "amount", quote: null,
   wrong: false, outcome: null, result: null, reference: null, verifiedNotice: false,
@@ -53,10 +54,22 @@ const state = { profile: "za", amount: "", methodId: "visa", phase: "amount", qu
 const profile = () => profiles[state.profile];
 const selected = () => profile().methods.find((method) => method.id === state.methodId);
 const depositMaximum = method => Math.min(method.max, profile().remaining ?? method.max);
-const formatter = new Intl.NumberFormat("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const money = (currency, minor) => `${currency} ${formatter.format(minor / 100)}`;
-const dollars = (minor) => `$${formatter.format(minor / 100).replace(/\.00$/, "")}`;
-const displayAmount = (currency, minor) => `<span class="display-amount"><span>${currency}</span> <strong>${formatter.format(minor / 100)}</strong></span>`;
+const usdInput = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const usdShort = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 });
+const currencyFormatters = Object.fromEntries(
+  Object.entries({ USD: "en-US", ZAR: "en-ZA", GBP: "en-GB" }).map(([currency, locale]) => [
+    currency, new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "code" })
+  ])
+);
+const money = (currency, minor) => currencyFormatters[currency].format(minor / 100);
+const dollars = (minor) => usdShort.format(minor / 100);
+const exchangeRate = (currency, rate) => `${money("USD", 100)} = ${money(currency, rate * 100)}`;
+
+function displayAmount(currency, minor) {
+  const parts = currencyFormatters[currency].formatToParts(minor / 100);
+  const markup = parts.map(({ type, value }) => type === "currency" ? `<span>${value}</span>` : value).join("");
+  return `<span class="display-amount">${markup}</span>`;
+}
 
 function parseAmount(raw) {
   const value = raw.trim().replace(/[\s\u00a0\u202f]/g, "");
@@ -136,7 +149,7 @@ function estimateMarkup(quote) {
   const { currency, rate } = profile();
   const heading = '<h3 class="estimate-title" id="estimate-title">Payment estimate</h3>';
   const fee = estimateRow(quote ? "Included fee" : "Fee for this method", money(currency, method.fee));
-  const exchange = estimateRow(quote ? "Exchange rate" : "Indicative rate", `1 USD = ${rate.toFixed(2)} ${currency}`);
+  const exchange = estimateRow(quote ? "Exchange rate" : "Indicative rate", exchangeRate(currency, rate));
   const arrival = estimateRow("Estimated arrival", method.time);
   if (!quote) {
     const prompt = state.wrong ? "Correct the amount to see your total." : `Enter an amount in USD to see what you’ll pay in ${currency}.`;
@@ -152,13 +165,16 @@ function estimateMarkup(quote) {
 function updateAmount() {
   const field = document.querySelector("#amount");
   const hint = document.querySelector("#amount-hint");
+  const errorMessage = document.querySelector("#amount-error-text");
   const method = selected();
   const problem = state.wrong ? amountError() : "";
   hint.classList.toggle("error", Boolean(problem));
+  hint.classList.toggle("visually-hidden", !problem);
   field.parentElement.classList.toggle("invalid", Boolean(problem));
   field.setAttribute("aria-invalid", String(Boolean(problem)));
-  const hintText = problem || `Min. deposit: ${dollars(method.min)} · Max: ${dollars(depositMaximum(method))}`;
-  if (hint.textContent !== hintText) hint.textContent = hintText;
+  if (errorMessage.textContent !== problem) errorMessage.textContent = problem;
+  const maxLabel = `Max: ${dollars(depositMaximum(method))}`;
+  document.querySelector("#amount-limits").textContent = problem ? maxLabel : `Min. deposit: ${dollars(method.min)} · ${maxLabel}`;
   const quote = quoteFor();
   document.querySelector("#estimate").innerHTML = estimateMarkup(quote);
   const announcement = document.querySelector("#quote-announcement");
@@ -235,9 +251,15 @@ function amountScreen() {
     ${methodTiles()}${verificationNotice()}
     <div class="revised-amount">
       <label class="revised-group" for="amount" id="amount-label">Amount</label>
-      <div class="amount-panel"><span class="amount-symbol" aria-hidden="true">$</span><input id="amount" type="text" inputmode="decimal" maxlength="18" placeholder="0.00" autocomplete="off" spellcheck="false" aria-labelledby="amount-label currency-code" aria-describedby="amount-hint"><span class="currency" id="currency-code">USD</span></div>
+      <div class="amount-panel"><span class="amount-symbol" aria-hidden="true">$</span><input id="amount" type="text" inputmode="decimal" maxlength="18" placeholder="0.00" autocomplete="off" spellcheck="false" aria-labelledby="amount-label currency-code" aria-describedby="amount-hint amount-limits"><span class="currency" id="currency-code">USD</span></div>
       <div class="amount-hints" role="group" aria-label="Suggested amounts">${chips.map(value => `<button class="amount-chip" type="button" data-action="preset" data-amount="${value}" aria-label="Use ${money("USD", value)}">${dollars(value)}</button>`).join("")}</div>
-      <div class="amount-meta"><p class="field-hint" id="amount-hint" role="status"></p><button type="button" class="quiet-button" id="use-minimum" data-action="use-minimum">Use minimum</button></div>
+      <div class="amount-meta">
+        <p class="field-hint visually-hidden" id="amount-hint" role="status">${icon("alert")}<span id="amount-error-text"></span></p>
+        <div class="amount-correction">
+          <p class="field-hint" id="amount-limits"></p>
+          <button type="button" class="quiet-button" id="use-minimum" data-action="use-minimum" hidden>Use minimum</button>
+        </div>
+      </div>
       ${profile().remaining < method.max ? `<p class="next-guidance">Remaining account limit: ${money("USD", profile().remaining)}</p>` : ""}
       <p class="next-guidance" id="next-guidance">Enter or choose an amount to continue.</p>
     </div>
@@ -253,7 +275,7 @@ function amountScreen() {
 function reviewScreen() {
   const quote = state.quote;
   const next = { transfer: "View bank details", card: "Continue to card approval", bank: "Continue to your bank", wallet: "Continue to payment provider" }[quote.method.route];
-  const rows = [["Amount converted", money(quote.currency, quote.converted)], ["Exchange rate", `1 USD = ${quote.rate.toFixed(2)} ${quote.currency}`], ["Payment method", quote.method.label], ["Estimated arrival", quote.method.time]];
+  const rows = [["Amount converted", money(quote.currency, quote.converted)], ["Exchange rate", exchangeRate(quote.currency, quote.rate)], ["Payment method", quote.method.label], ["Estimated arrival", quote.method.time]];
   if (state.saveCardFor === quote.method.id) rows.push(["Save card", "Selected"]);
   if (state.bonus) rows.push(["Deposit bonus", "Opted in (demo)"]);
   return { body: title("Review deposit", "Check the amount before you pay.") + `
@@ -334,7 +356,7 @@ function render(focus = null) {
   const left = state.phase === "amount" ? `<button type="button" class="icon-button" data-action="cancel" aria-label="Close funding">${icon("close")}</button>` :
     back ? `<button type="button" class="back-button" data-action="${back[0]}" aria-label="${back[1]}">Back</button>` : "<span></span>";
   const help = state.phase === "amount" ? `<button type="button" class="icon-button" data-action="help" aria-label="Funding help">${icon("help")}</button>` : "<span></span>";
-  appTop.innerHTML = `<div class="mock-status" aria-hidden="true"><span>9:41</span><i class="mock-battery"></i></div><div class="revised-bar">${left}<span>Funding</span>${help}</div>`;
+  appTop.innerHTML = `${mockStatus}<div class="revised-bar">${left}<span>Funding</span>${help}</div>`;
   const screen = { amount: amountScreen, review: reviewScreen, handoff: handoffScreen, status: statusScreen, verify: verifyScreen, help: helpScreen, closed: closedScreen }[state.phase]();
   appMain.dataset.screen = state.phase;
   appMain.innerHTML = screen.body;
@@ -439,7 +461,7 @@ phone.addEventListener("click", (event) => {
     case "preset":
     case "use-minimum": {
       const value = Number(button.dataset.amount ?? selected().min);
-      state.amount = formatter.format(value / 100);
+      state.amount = usdInput.format(value / 100);
       state.wrong = false;
       const field = document.querySelector("#amount");
       field.value = state.amount;
@@ -539,12 +561,12 @@ demoDialog.addEventListener("click", event => {
   }
   const minimum = selected().min;
   if (example === "minimum") {
-    state.amount = formatter.format(minimum / 200);
+    state.amount = usdInput.format(minimum / 200);
     state.wrong = true;
     show("amount", "#amount");
     return;
   }
-  state.amount = formatter.format(minimum / 100);
+  state.amount = usdInput.format(minimum / 100);
   state.quote = quoteFor();
   if (example === "review") {
     show("review");
@@ -560,11 +582,11 @@ const fundingPage = document.querySelector("#deposit-panel");
 const scenarioControl = document.querySelector("#scenario");
 const scenarioNote = document.querySelector("#scenario-note");
 const scenarios = {
-  "za-verify": { amount: "200.00", note: "EFT i Ozow są dostępne do 250 USD. Weryfikacja odblokowuje kolejne metody." },
-  za: { amount: "200.00", note: "Dodatkowe metody i wyższe limity. Dla EFT maksymalna wpłata to 5 000 USD." },
+  "za-verify": { amount: "200.00", note: `EFT i Ozow są dostępne do ${money("USD", limitedTransfer.max)}. Weryfikacja odblokowuje kolejne metody.` },
+  za: { amount: "200.00", note: `Dodatkowe metody i wyższe limity. Dla EFT maksymalna wpłata to ${money("USD", zaTransfer.max)}.` },
   "za-outage": { amount: "100.00", note: "EFT działa w dotychczasowym limicie do końca weryfikacji." },
   "za-blocked": { amount: "", note: "Weryfikacja jest wymagana, żeby wykonać wpłatę." },
-  "za-remaining": { amount: "250.00", note: "Do wykorzystania pozostało 200 USD, mimo wyższego limitu metody." },
+  "za-remaining": { amount: "250.00", note: `Do wykorzystania pozostało ${money("USD", profiles["za-remaining"].remaining)}, mimo wyższego limitu metody.` },
   "za-unavailable": { amount: "100.00", note: "Ozow jest niedostępny. Wybierz inną metodę, aby zachować kwotę." },
   "za-methods-error": { amount: "100.00", note: "Użyj Try again, by ponowić pobranie dostępnych metod." },
   gb: { amount: "100.00", note: "Płatność jest w GBP, a rachunek nadal prowadzony w USD." }

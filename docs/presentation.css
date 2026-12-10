@@ -61,13 +61,18 @@ body { background: var(--canvas); color: var(--ink-outer); font-family: Outfit, 
 .client-nav a:focus-visible, .client-button:focus-visible, .scenario-picker select:focus-visible { outline: 2px solid var(--outer-focus); outline-offset: 3px; }
 .client-footer { color: var(--muted-outer); margin: 0; font-size: .8125rem; }
 
-.client-stage { min-width: 0; overflow: clip; overflow-clip-margin: 8px; }
+.client-stage { min-width: 0; overflow: clip; overflow-clip-margin: 10px; }
 .device-slot {
+  /* iPhone 14 dimensional drawing. The active area is 64.58 × 139.77 mm. */
   --screen-width: 390px;
   --screen-height: 844px;
-  --frame-allowance: 20px;
-  --body-width: calc(var(--screen-width) + var(--frame-allowance));
-  --body-height: calc(var(--screen-height) + var(--frame-allowance));
+  --screen-inset: 21px;
+  --home-space: 22px;
+  --body-width: 432px;
+  --body-height: 886px;
+  --glass: #090a0b;
+  --body-contour: path("M96 0H336C370 0 392 1 412 20S432 62 432 96V790C432 824 431 846 412 866S370 886 336 886H96C62 886 40 885 20 866S0 824 0 790V96C0 62 1 40 20 20S62 0 96 0Z");
+  --display-contour: path("M75 0H315C341 0 358 2 373 17S390 49 390 75V769C390 795 388 812 373 827S341 844 315 844H75C49 844 32 842 17 827S0 795 0 769V75C0 49 2 32 17 17S49 0 75 0Z");
   --device-scale: 1;
   position: relative;
   flex: 0 0 auto;
@@ -79,51 +84,123 @@ body { background: var(--canvas); color: var(--ink-outer); font-family: Outfit, 
   inset: 0 auto auto 0;
   width: var(--body-width);
   height: var(--body-height);
-  padding: 10px;
-  border-radius: 50px;
-  background: linear-gradient(135deg, #f8f9fa 0%, #a9afb5 35%, #e8ebee 61%, #a8afb4 100%);
-  box-shadow: inset 0 0 0 1px #8f969c, inset 0 0 0 2px #f4f6f7a8, 0 12px 28px #1e35221a;
+  padding: var(--screen-inset);
+  isolation: isolate;
+  filter: drop-shadow(0 1px 2px #0f14151f) drop-shadow(0 12px 14px #25342b26);
   transform: scale(var(--device-scale));
   transform-origin: top left;
 }
-.device-mock::before, .device-mock::after {
-  content: "";
+.device-chassis, .device-keys {
   position: absolute;
-  width: 2px;
-  border-radius: 2px;
-  background: #a1a8ad;
-}
-.device-mock::before { inset: 144px auto auto -1px; height: 27px; box-shadow: 0 40px #a1a8ad, 0 78px #a1a8ad; }
-.device-mock::after { inset: 189px -1px auto auto; height: 59px; }
-.client-stage .phone {
-  width: var(--screen-width);
-  height: var(--screen-height);
-  grid-template-rows: auto minmax(0, 1fr) auto 22px;
-  border-radius: 40px;
-  background: #fff;
-  outline: none;
-  box-shadow: 0 0 0 6px #17191c;
-}
-.device-notch {
-  position: absolute;
-  top: 10px;
-  left: 50%;
-  width: 152px;
-  height: 28px;
-  translate: -50% 0;
-  border-radius: 0 0 18px 18px;
-  background: #17191c;
+  inset: 0;
+  z-index: -1;
   pointer-events: none;
 }
-.device-notch::before, .device-notch::after { content: ""; position: absolute; }
-.device-notch::before { top: 5px; left: 57px; width: 38px; height: 3px; border-radius: 5px; background: #292e34; }
-.device-notch::after { top: 8px; right: 29px; width: 8px; height: 8px; border-radius: 50%; background: #242f3c; }
-.device-home { grid-row: 4; display: grid; place-items: center; background: #fff; }
-.device-home::before { content: ""; width: 134px; height: 5px; border-radius: 4px; background: #1b201d; }
-.client-stage .app-scroll[data-screen="amount"] { --deposit-action-height: 72px; }
-.client-stage .deposit-dock { padding-bottom: 8px; }
-.client-stage [data-compact-action] .deposit-dock { padding-bottom: 5px; }
-.client-stage .app-footer { padding-bottom: 11px; }
+.device-chassis {
+  clip-path: var(--body-contour);
+  background: linear-gradient(132deg, #8b8b85, #dad9d1 22%, #a8a9a4 53%, #ebebe5 71%, #a0a29b);
+}
+.device-chassis::before, .device-chassis::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: var(--body-contour);
+}
+.device-chassis::before {
+  transform: scale(.9954, .9977);
+  background: linear-gradient(124deg, #fffef9, #e1e1dc 31%, #a3a5a1 52%, #d2d3cc 64%, #fafaf4 83%, #c1c2bb);
+}
+.device-chassis::after {
+  transform: scale(.9708, .9858);
+  background: var(--glass);
+  box-shadow: inset 0 0 0 2px #333431;
+}
+.device-keys { z-index: -2; }
+.device-keys i {
+  position: absolute;
+  left: -3px;
+  width: 6px;
+  border: 1px solid #989993;
+  border-radius: 3px 0 0 3px;
+  background: linear-gradient(90deg, #a5a59d, #f3f2ea 55%, #c6c7bf);
+}
+.device-mute { top: 175px; height: 36px; }
+.device-volume-up { top: 239px; height: 71px; }
+.device-volume-down { top: 324px; height: 71px; }
+.device-keys .device-power { top: 262px; right: -3px; left: auto; height: 111px; border-radius: 0 3px 3px 0; }
+.client-stage .phone {
+  position: relative;
+  width: var(--screen-width);
+  height: var(--screen-height);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border-radius: 47px;
+  clip-path: var(--display-contour);
+  background: #fff;
+  outline: none;
+  box-shadow: none;
+}
+.device-notch, .device-receiver {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.device-notch {
+  top: var(--screen-inset);
+  width: 162px;
+  height: 34px;
+  clip-path: path("M0 0H162C159.2 0 157 2.2 157 5V11.2C157 23.6 147 33.7 134.5 33.7H27.5C15 33.7 5 23.6 5 11.2V5C5 2.2 2.8 0 0 0Z");
+  background: var(--glass);
+}
+.device-notch::before {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: 24px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 42%, #4f6381 0, #263453 11%, #101728 24%, #181d27 35%, #070a10 48%, #24262d 58%, #101113 68%, #07080a 74%);
+}
+.device-receiver {
+  top: 8.3px;
+  width: 72px;
+  height: 2.4px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #3e4040 0 1px, #151618 1px 2px);
+  box-shadow: 0 1px 1px #000;
+}
+.client-stage .mock-status {
+  height: 47px;
+  padding: 0 25px 0 32px;
+  align-items: center;
+  color: #111;
+  font: 600 16px/20px -apple-system, system-ui, sans-serif;
+}
+.mock-status-icons { display: flex; align-items: center; gap: 5px; }
+.mock-signal, .mock-wifi { display: block; width: 17px; height: 13px; background: currentColor; }
+.mock-signal { clip-path: path("M0 9a1 1 0 0 1 1-1h1.3a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H1a1 1 0 0 1-1-1ZM4.5 7a1 1 0 0 1 1-1h1.3a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H5.5a1 1 0 0 1-1-1ZM9 4.5a1 1 0 0 1 1-1h1.3a1 1 0 0 1 1 1V11a1 1 0 0 1-1 1H10a1 1 0 0 1-1-1ZM13.5 2a1 1 0 0 1 1-1h1.3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-1.3a1 1 0 0 1-1-1Z"); }
+.mock-wifi { clip-path: path("M0 4.2a12 12 0 0 1 17 0l-1.5 1.6a10 10 0 0 0-14 0ZM3.2 7.3a7.5 7.5 0 0 1 10.6 0L12.2 9a5.3 5.3 0 0 0-7.4 0ZM6.5 10.6a2.8 2.8 0 0 1 4 0l-2 2Z"); }
+.client-stage .mock-battery { width: 26px; height: 12px; margin: 0 3px 0 1px; border-color: #1117; border-radius: 3.5px; }
+.client-stage .mock-battery::before { inset: 1.5px; border-radius: 1.5px; background: #111; }
+.device-home {
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  translate: -50% 0;
+  width: 134px;
+  height: 5px;
+  border-radius: 4px;
+  background: #151515;
+  pointer-events: none;
+}
+.client-stage .app-scroll { scrollbar-width: thin; scrollbar-color: #43564a5c transparent; }
+.client-stage .app-scroll[data-screen="amount"] { --deposit-action-height: calc(72px + var(--home-space)); }
+.client-stage .deposit-dock { padding-bottom: calc(8px + var(--home-space)); }
+.client-stage [data-compact-action] .deposit-dock { padding-bottom: calc(5px + var(--home-space)); }
+.client-stage .app-footer { padding-bottom: calc(11px + var(--home-space)); }
+.client-stage .app-scroll:not(:has(.deposit-action)):has(+ .app-footer:empty) { padding-bottom: calc(16px + var(--home-space)); }
 
 .scenario-picker { display: grid; width: min(100%, 340px); gap: 8px; margin-top: 8px; }
 .scenario-picker label { font-size: .875rem; font-weight: 630; color: var(--ink-outer); }

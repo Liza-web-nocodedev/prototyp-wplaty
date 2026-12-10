@@ -257,10 +257,12 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 .amount-chip:last-child { min-width: 62px; }
 .amount-chip:hover, .amount-chip[data-selected] { background: var(--lime); border-color: var(--accent); color: var(--deep); }
 .amount-chip[data-selected] { font-weight: 650; }
-.revised-amount .amount-meta { min-height: 0; margin-top: 8px; align-items: center; }
-.revised-amount .amount-meta .quiet-button { min-height: 32px; padding: 0 2px 0 5px; align-items: center; font-size: .8125rem; }
-.revised-amount .field-hint { margin: 0; font-size: .75rem; line-height: 1.4; }
-.revised-amount .field-hint.error { font-size: .875rem; }
+.revised-amount .amount-meta { display: grid; justify-content: stretch; gap: 8px; min-height: 0; margin-top: 8px; font-family: Geist, Inter, system-ui, sans-serif; }
+.amount-correction { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.amount-correction .quiet-button { min-height: 24px; padding: 0 0 0 8px; align-items: center; color: var(--accent); font-size: 13px; font-weight: 600; line-height: 16px; }
+.revised-amount .field-hint { margin: 0; font-size: 12px; font-weight: 400; line-height: 16px; }
+.revised-amount .field-hint.error { display: flex; align-items: flex-start; gap: 8px; color: #a42540; font-size: 13px; font-weight: 600; }
+.field-hint.error svg { flex: 0 0 16px; width: 16px; height: 16px; }
 .next-guidance { margin: 4px 0 0; color: var(--muted); font-size: .75rem; line-height: 1.4; }
 .estimate-jump { display: inline-flex; align-items: center; min-height: 32px; border-radius: 3px; color: var(--deep); font-size: .8125rem; font-weight: 600; }
 .revised-card { display: grid; gap: 8px; margin-top: 26px; }
@@ -362,11 +364,9 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 .bank-currency-flow .flow-amount { min-height: 36px; border-radius: 7px; color: var(--ink); font-weight: 660; }
 .bank-currency-flow .flow-amount::before { width: 9px; height: 9px; border-color: var(--accent); background: var(--accent); }
 .flow-credit { background: #ebf5ea; }
-.display-amount { display: inline-flex; align-items: baseline; justify-content: flex-end; gap: .28em; max-width: 100%; color: var(--deep); font-size: 1.125rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.display-amount > span { flex: 0 0 auto; color: var(--muted); font-size: .65em; font-weight: 720; letter-spacing: .015em; }
-.display-amount strong { min-width: 0; font-weight: 780; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.display-amount { max-width: 100%; color: var(--deep); font-size: 1.125rem; font-weight: 780; line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.display-amount > span { color: var(--muted); font-size: .65em; font-weight: 720; letter-spacing: .015em; }
 .flow-payment .display-amount { color: var(--ink); font-size: 1.3125rem; }
-.flow-payment .display-amount strong { color: inherit; }
 .estimate-arrival-note { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0 0; border-top: 1px solid var(--line); color: var(--muted); font-size: .75rem; line-height: 1.4; }
 .estimate-arrival-note svg { flex: 0 0 16px; width: 16px; height: 16px; }
 .estimate-arrival-note p { display: flex; flex-wrap: wrap; gap: 2px 6px; margin: 0; }
@@ -417,7 +417,7 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 .review-pay small { display: block; margin-top: 4px; color: var(--muted); font-size: .8125rem; font-weight: 450; }
 .review-pay .display-amount { font-size: 1.5rem; }
 .review-values .display-amount > span { font-size: .75rem; font-weight: 650; }
-.review-values .display-amount strong { font-weight: 700; color: inherit; }
+.review-values .display-amount { font-weight: 700; }
 .review-credit { border-top: 1px solid #c9ded0; color: var(--muted); }
 .review-credit .display-amount { font-size: 1.125rem; }
 .review-details { margin-top: 24px; }
@@ -430,8 +430,7 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 .approval-method .flow-mark { border: 1px solid #c3dece; background: #dcefe1; }
 .approval-total { display: grid; gap: 6px; padding-top: 12px; border-top: 1px solid #ccdfd2; }
 .approval-total h3 { margin: 0; color: var(--muted); font-size: .8125rem; font-weight: 570; }
-.approval-total .display-amount { justify-content: start; font-size: 1.5rem; }
-.approval-total .display-amount strong { font-weight: 700; }
+.approval-total .display-amount { font-size: 1.5rem; font-weight: 700; }
 .approval-demo { margin: 12px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
 .payment-progress { margin: 24px 0 0; padding: 0 0 16px; border-bottom: 1px solid var(--line); list-style: none; }
 .payment-progress li, .payment-check-note { display: flex; gap: 12px; align-items: flex-start; }
@@ -492,9 +491,8 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 }
 .confirmation-credit { width: 100%; margin: 20px 0 0; }
 .confirmation-credit .estimate-line { display: grid; justify-items: center; justify-content: center; gap: 5px; color: var(--muted); font-size: .875rem; }
-.confirmation-credit .display-amount { gap: 6px; font-size: 1.875rem; }
+.confirmation-credit .display-amount { font-size: 1.875rem; font-weight: 720; }
 .confirmation-credit .display-amount > span { font-size: .9375rem; font-weight: 650; }
-.confirmation-credit .display-amount strong { font-weight: 720; }
 .confirmation-receipt { margin-top: 20px; padding: 12px 12px 4px; border: 1px solid var(--line); border-radius: 12px; }
 .confirmation-receipt h3 { margin: 0; color: var(--ink); font-size: .9375rem; font-weight: 690; }
 .confirmation-receipt .receipt { margin-top: 4px; }
