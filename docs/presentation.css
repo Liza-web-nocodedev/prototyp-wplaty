@@ -196,9 +196,22 @@ body { background: var(--canvas); color: var(--ink-outer); font-family: Outfit, 
   pointer-events: none;
 }
 .client-stage .app-scroll { scrollbar-width: thin; scrollbar-color: #43564a5c transparent; }
-.client-stage .app-scroll[data-screen="amount"] { --deposit-action-height: calc(72px + var(--home-space)); }
-.client-stage .deposit-dock { padding-bottom: calc(8px + var(--home-space)); }
-.client-stage [data-compact-action] .deposit-dock { padding-bottom: calc(5px + var(--home-space)); }
+.client-stage .app-scroll[data-screen="amount"] {
+  --deposit-action-height: calc(72px + var(--home-space));
+  --funding-control-height: 48px;
+  --funding-bottom-padding: 8px;
+}
+.client-stage .app-scroll[data-compact-action] { --funding-control-height: 44px; --funding-bottom-padding: 5px; }
+.client-stage .deposit-dock {
+  align-content: end;
+  padding-bottom: calc(var(--funding-bottom-padding) + var(--home-space));
+  pointer-events: none;
+}
+.client-stage .deposit-action .primary { height: var(--funding-control-height); pointer-events: auto; }
+.client-stage .deposit-action + .secondary {
+  min-height: var(--funding-control-height);
+  margin-top: calc(4px - var(--funding-bottom-padding) - var(--home-space));
+}
 .client-stage .app-footer { padding-bottom: calc(11px + var(--home-space)); }
 .client-stage .app-scroll:not(:has(.deposit-action)):has(+ .app-footer:empty) { padding-bottom: calc(16px + var(--home-space)); }
 

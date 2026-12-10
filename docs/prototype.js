@@ -32,9 +32,9 @@ const gbCard = { id: "visa", route: "card", label: "Visa", icon: "card", fee: 15
 const profiles = {
   za: { currency: "ZAR", rate: 20, methods: [zaVisa, zaMastercard, zaTransfer, zaBank, zaSkrill, zaCrypto] },
   "za-one": { currency: "ZAR", rate: 20, methods: [zaTransfer] },
-  "za-verify": { currency: "ZAR", rate: 20, methods: [limitedTransfer, limitedBank], verification: "needed" },
-  "za-outage": { currency: "ZAR", rate: 20, methods: [limitedTransfer], verification: "pending" },
-  "za-blocked": { currency: "ZAR", rate: 20, methods: [], verification: "needed" },
+  "za-verify": { currency: "ZAR", rate: 20, methods: [limitedTransfer, limitedBank], verification: "needed", verifiedProfile: "za" },
+  "za-outage": { currency: "ZAR", rate: 20, methods: [limitedTransfer], verification: "pending", verifiedProfile: "za" },
+  "za-blocked": { currency: "ZAR", rate: 20, methods: [], verification: "needed", verifiedProfile: "za" },
   "za-remaining": { currency: "ZAR", rate: 20, methods: [zaVisa, zaTransfer], remaining: 20000 },
   "za-unavailable": { currency: "ZAR", rate: 20, methods: [zaTransfer, zaVisa], unavailable: "Ozow" },
   "za-methods-error": { methods: [], loadError: true },
@@ -52,8 +52,9 @@ const state = { profile: "za", amount: "", methodId: "visa", phase: "amount", qu
   wrong: false, outcome: null, result: null, reference: null, verifiedNotice: false,
   showBonus: false, saveCardFor: null, bonus: false };
 const profile = () => profiles[state.profile];
+const verifiedMethods = () => profiles[profile().verifiedProfile]?.methods;
 const selected = () => profile().methods.find((method) => method.id === state.methodId);
-const depositMaximum = method => Math.min(method.max, profile().remaining ?? method.max);
+const depositMaximum = (method, account = profile()) => Math.min(method.max, account.remaining ?? method.max);
 const usdInput = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const usdShort = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 0 });
 const currencyFormatters = Object.fromEntries(
@@ -130,16 +131,23 @@ function promoMarkup() {
 }
 
 function methodTiles() {
-  const many = profile().methods.length > 1;
-  return `<div class="revised-methods" role="${many ? "radiogroup" : "group"}" aria-labelledby="method-label">${profile().methods.map(method => {
-    const active = method.id === state.methodId;
+  const { methods, verification } = profile();
+  const catalogue = verifiedMethods() ?? methods;
+  const showChoices = catalogue.length > 1 || Boolean(verification);
+  const availableIds = new Set(methods.map(method => method.id));
+  const lockExplanation = verification === "pending" ? "Available after verification is approved." : "Identity verification required.";
+  return `<div class="revised-methods" role="${showChoices ? "radiogroup" : "group"}" aria-labelledby="method-label">${catalogue.map(method => {
+    const locked = !availableIds.has(method.id);
+    const active = !locked && method.id === state.methodId;
     const mark = methodMarks[method.id];
     const wordmark = mark && method.id !== "mastercard";
     const image = mark ? `<img src="./marks/${mark}" alt="">` : icon(method.id === "crypto" ? "coin" : method.icon);
-    const body = `<span class="payment-mark" data-brand="${method.id}" aria-hidden="true">${image}</span><span${wordmark ? ' class="visually-hidden"' : ""}>${method.label}</span>${many && active ? `<span class="method-check" aria-hidden="true">${icon("check")}</span>` : ""}`;
-    return many ? `<label class="revised-method"><input type="radio" class="visually-hidden" name="payment-method" id="method-${method.id}" value="${method.id}"${active ? " checked" : ""}>${body}</label>`
+    const indicator = locked ? `<span class="method-lock" aria-hidden="true">${icon("lock")}</span>`
+      : showChoices && active ? `<span class="method-check" aria-hidden="true">${icon("check")}</span>` : "";
+    const body = `<span class="payment-mark" data-brand="${method.id}" aria-hidden="true">${image}</span><span${wordmark ? ' class="visually-hidden"' : ""}>${method.label}</span>${indicator}`;
+    return showChoices ? `<label class="revised-method"><input type="radio" class="visually-hidden" name="payment-method" id="method-${method.id}" value="${method.id}"${active ? " checked" : ""}${locked ? ' disabled aria-describedby="method-lock-reason"' : ""}>${body}</label>`
       : `<div class="revised-method selected" id="method-${method.id}">${body}</div>`;
-  }).join("")}</div>`;
+  }).join("")}</div>${verification ? `<span class="visually-hidden" id="method-lock-reason">${lockExplanation}</span>` : ""}`;
 }
 
 const estimateRow = (label, value, className = "") => `<div class="estimate-line ${className}"><dt>${label}</dt><dd>${value}</dd></div>`;
@@ -200,12 +208,12 @@ function verificationNotice() {
   if (state.verifiedNotice) return paymentMethodNotice("check", "Identity verified", "Your payment methods and limits have been updated.");
   if (profile().verification === "needed") {
     const method = selected();
-    const verifiedLimit = profiles.za.methods.find(option => option.id === method.id)?.max;
-    return paymentMethodNotice("lock", "Unlock more payment options", "Verify your identity for more ways to pay and higher limits in South Africa.", `
-      <button class="quiet-button method-notice-action" data-action="verify" type="button">Verify identity</button>
-      <details class="verification-limits"><summary>See ${method.label} limits</summary><dl><div><dt>Maximum now</dt><dd>${money("USD", method.max)}</dd></div><div><dt>After verification</dt><dd>${money("USD", verifiedLimit)}</dd></div></dl></details>`);
+    const verifiedMethod = verifiedMethods()?.find(option => option.id === method.id);
+    const limits = verifiedMethod ? `<details class="verification-limits"><summary>See ${method.label} limits</summary><dl><div><dt>Maximum now</dt><dd>${money("USD", depositMaximum(method))}</dd></div><div><dt>After verification</dt><dd>${money("USD", depositMaximum(verifiedMethod, profiles[profile().verifiedProfile]))}</dd></div></dl></details>` : "";
+    return paymentMethodNotice("lock", "Unlock more payment options", "Verify your identity to use the locked methods and increase your deposit limits.", `
+      ${limits}<button class="quiet-button method-notice-action" data-action="verify" type="button">Verify identity</button>`);
   }
-  if (profile().verification === "pending") return paymentMethodNotice("clock", "Verification in progress", "You can still deposit with your current method and limit. We’ll update your options after the review.");
+  if (profile().verification === "pending") return paymentMethodNotice("clock", "Verification in progress", "You can still deposit with your current method and limit. Locked methods become available once verification is approved.");
   return "";
 }
 
@@ -235,7 +243,7 @@ function amountScreen() {
       footer: secondary("cancel", "Cancel")
     };
     if (profile().verification === "needed") return {
-      body: fundingHeader + paymentMethodNotice("lock", "Verify to make a deposit", "Complete identity verification to see the payment methods and limits available to your account.") +
+      body: fundingHeader + methodTiles() + paymentMethodNotice("lock", "Verify to make a deposit", "Verify your identity to use these payment methods and see their limits.") +
         fundingActions(primary("verify", `${icon("lock")}<span>Verify identity</span>`)),
       footer: ""
     };
@@ -429,7 +437,7 @@ phone.addEventListener("input", (event) => {
 
 phone.addEventListener("change", (event) => {
   const choice = event.target;
-  if (choice.name !== "payment-method" || !choice.checked) return;
+  if (choice.name !== "payment-method" || choice.disabled || !choice.checked) return;
   state.saveCardFor = null;
   state.methodId = choice.value;
   state.wrong = state.amount.trim() !== "" && Boolean(amountError());
@@ -531,9 +539,10 @@ phone.addEventListener("click", (event) => {
       break;
     case "verify": show("verify"); break;
     case "verification-complete": {
-      if (profile().verification !== "needed") break;
-      state.profile = "za";
-      if (phone.dataset.purpose === "eligibility") updateEligibilityControls("za");
+      const { verification, verifiedProfile } = profile();
+      if (verification !== "needed" || !verifiedProfile) break;
+      state.profile = verifiedProfile;
+      if (phone.dataset.purpose === "eligibility") updateEligibilityControls(verifiedProfile);
       if (!selected()) state.methodId = profile().methods[0]?.id;
       state.verifiedNotice = true;
       state.wrong = state.amount.trim() !== "" && Boolean(amountError());
@@ -582,7 +591,7 @@ const fundingPage = document.querySelector("#deposit-panel");
 const scenarioControl = document.querySelector("#scenario");
 const scenarioNote = document.querySelector("#scenario-note");
 const scenarios = {
-  "za-verify": { amount: "200.00", note: `EFT i Ozow są dostępne do ${money("USD", limitedTransfer.max)}. Weryfikacja odblokowuje kolejne metody.` },
+  "za-verify": { amount: "200.00", note: `EFT i Ozow są dostępne do ${money("USD", limitedTransfer.max)}. Kłódka oznacza, że metoda wymaga weryfikacji.` },
   za: { amount: "200.00", note: `Dodatkowe metody i wyższe limity. Dla EFT maksymalna wpłata to ${money("USD", zaTransfer.max)}.` },
   "za-outage": { amount: "100.00", note: "EFT działa w dotychczasowym limicie do końca weryfikacji." },
   "za-blocked": { amount: "", note: "Weryfikacja jest wymagana, żeby wykonać wpłatę." },

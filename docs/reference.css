@@ -230,10 +230,12 @@ body:has(#banner-motion:not(:checked)) #app-main .promo-orbit-dots i { animation
 #method-label { color: var(--muted); font-weight: 500; }
 .revised-methods { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; }
 .revised-method { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; padding: 3px 4px; height: 52px; min-width: 0; border: 1px solid var(--field-line); background: #fff; border-radius: 5px; color: var(--ink); font-size: 13px; line-height: 16px; font-weight: 600; }
-label.revised-method { cursor: pointer; }
-label.revised-method:hover, .revised-method:has(:checked), .revised-method.selected { background: var(--soft); border-color: var(--accent); }
+label.revised-method:has(:enabled) { cursor: pointer; }
+label.revised-method:has(:enabled):hover, .revised-method:has(:checked), .revised-method.selected { background: var(--soft); border-color: var(--accent); }
 .revised-method:has(:checked) { box-shadow: inset 0 0 0 1px var(--accent); }
 .revised-method:has(:focus-visible) { outline: 2px solid var(--deep); outline-offset: 2px; }
+.revised-method:has(:disabled) { background: #f3f6f3; border-color: #b1bdb5; color: var(--quiet); cursor: not-allowed; }
+.revised-method:has(:disabled) .payment-mark { filter: grayscale(1); opacity: .8; }
 .payment-mark { display: grid; width: 56px; max-width: 80%; height: 18px; place-items: center; color: var(--accent); }
 .payment-mark svg { width: 19px; height: 19px; }
 .payment-mark img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
@@ -243,6 +245,8 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 .payment-mark[data-brand="mastercard"] { width: 32px; height: 22px; }
 .revised-method .method-check { width: 13px; height: 13px; position: absolute; top: 4px; right: 4px; }
 .revised-method .method-check svg { width: 9px; height: 9px; }
+.method-lock { position: absolute; inset: 4px 4px auto auto; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; color: #40574b; background: #e2e8e3; }
+.method-lock svg { width: 13px; height: 13px; }
 .revised-amount { margin-top: 26px; }
 .revised-amount .revised-group { display: block; margin: 0 0 8px; }
 .revised-amount .amount-panel { display: flex; gap: 6px; padding: 0 13px; border-radius: 5px; background: white; border-color: var(--field-line); height: 48px; font-size: 1.125rem; line-height: 1.375rem; }
@@ -403,7 +407,7 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 .deposit-action .primary svg { width: 18px; height: 18px; flex: 0 0 18px; }
 .deposit-action .primary:disabled { background: #e6e8e7; color: #59615e; border: 1px solid #d6dad8; cursor: default; }
 [data-compact-action] .deposit-action .primary { height: 44px; width: calc(100% - 12px); margin-inline: 6px; }
-[data-screen="amount"] .secondary { min-height: 32px; margin: 0; font-size: 13px; line-height: 16px; }
+[data-screen="amount"] .secondary { margin: 0; font-size: 13px; line-height: 16px; }
 .payment-processor { text-align: center; color: var(--muted); margin: 16px 0 0; padding-bottom: 16px; font-size: .75rem; line-height: 1.4; }
 .comparison .app-top + .app-scroll .app-title { font-size: 1.65rem; letter-spacing: -.045em; }
 .review-summary { min-width: 0; margin-top: 16px; }
@@ -456,8 +460,8 @@ label.revised-method:hover, .revised-method:has(:checked), .revised-method.selec
 .method-notice-copy p { margin: 4px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.4; }
 .method-notice-copy .method-notice-action { margin-top: 8px; padding-inline: 12px; border: 1px solid var(--field-line); border-radius: 22px; background: #fff; }
 .method-notice-copy .method-notice-action:hover { border-color: var(--accent); background: #f7fbf8; }
-.verification-limits { margin-top: 2px; color: var(--deep); font-size: .8125rem; }
-.verification-limits summary { padding-block: 8px; cursor: pointer; }
+.verification-limits { margin-top: 4px; color: var(--deep); font-size: .8125rem; }
+.verification-limits summary { min-height: 32px; padding-block: 8px; font-weight: 600; cursor: pointer; }
 .verification-limits dl { margin: 4px 0; }
 .verification-limits dl div { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; }
 .verification-limits dd { margin: 0; font-weight: 650; }
