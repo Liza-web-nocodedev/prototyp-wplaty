@@ -9,7 +9,7 @@
 :root {
   color-scheme: light;
   --stage: #e5eee7;
-  --canvas: #f7f9f6;
+  --canvas: #f3f5f2;
   --stage-line: #b7c8bc;
   --stage-text: #152c23;
   --stage-muted: #40574b;
@@ -69,13 +69,7 @@ body { background: var(--canvas); color: var(--stage-text); font-family: Outfit,
 .client-button:hover { background: var(--stage); }
 .client-nav a:focus-visible, .client-button:focus-visible, .scenario-picker select:focus-visible { outline: 2px solid var(--stage-focus); outline-offset: 3px; }
 
-.client-stage {
-  padding: 24px;
-  min-width: 0;
-  border: 1px solid var(--stage-line);
-  border-radius: 24px;
-  background: var(--stage);
-}
+.client-stage { min-width: 0; }
 .client-stage .preview { margin: 0; width: min(390px, 100%); }
 .client-stage .phone {
   width: 100%;
@@ -83,8 +77,8 @@ body { background: var(--canvas); color: var(--stage-text); font-family: Outfit,
   scroll-margin-top: 88px;
   border-radius: 20px;
   background: #fff;
-  outline: 1px solid var(--phone-edge);
-  box-shadow: 0 10px 24px #243a2c1f;
+  outline: none;
+  box-shadow: 0 6px 24px rgb(26 49 36 / 8%);
 }
 .client-footer { color: var(--stage-muted); text-align: center; padding: 0 16px 16px; font-size: .8125rem; }
 
@@ -117,14 +111,13 @@ body { background: var(--canvas); color: var(--stage-text); font-family: Outfit,
   .client-intro h1 { font-size: 1.75rem; }
   .client-intro p { max-width: 44ch; font-size: .875rem; }
   .client-button { margin-top: 0; }
-  .client-stage { padding: 8px; border-radius: 16px; }
   .client-stage .phone { height: clamp(416px, calc(var(--visual-height, 100svh) - 228px), 844px); border-radius: 12px; }
   #metody-i-limity .phone { height: clamp(416px, calc(var(--visual-height, 100svh) - 304px), 844px); }
   .scenario-picker { max-width: none; width: 100%; margin-top: 0; }
   .scenario-picker #scenario-note { font-size: .8125rem; }
 }
 @media (max-width: 362px) {
-  .client-main, .client-stage { padding-inline: 8px; }
+  .client-main { padding-inline: 8px; }
   .client-stage .app-scroll { padding-inline: 12px; }
   .client-stage .deposit-action { margin-inline: -12px; }
   .client-stage .deposit-dock { padding-inline: 12px; }
