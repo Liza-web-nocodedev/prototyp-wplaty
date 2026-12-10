@@ -116,13 +116,13 @@ body { background: var(--canvas); color: var(--stage-text); font-family: Outfit,
   .client-intro p { max-width: 44ch; font-size: .875rem; }
   .client-button { margin-top: 0; }
   .client-stage { padding: 8px; border-radius: 16px; }
-  .client-stage .phone { height: clamp(460px, calc(var(--visual-height, 100svh) - 216px), 844px); border-radius: 12px; }
+  .client-stage .phone { height: clamp(416px, calc(var(--visual-height, 100svh) - 228px), 844px); border-radius: 12px; }
+  #metody-i-limity .phone { height: clamp(416px, calc(var(--visual-height, 100svh) - 304px), 844px); }
   .scenario-picker { max-width: none; width: 100%; margin-top: 0; }
   .scenario-picker #scenario-note { font-size: .8125rem; }
 }
 @media (max-width: 362px) {
   .client-main, .client-stage { padding-inline: 8px; }
-  .client-stage .phone { height: 480px; }
   .client-stage .app-scroll { padding-inline: 12px; }
   .client-stage .deposit-action { margin-inline: -12px; }
   .client-stage .deposit-dock { padding-inline: 12px; }
