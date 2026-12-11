@@ -45,9 +45,9 @@ body { background: var(--canvas); color: var(--ink-outer); font-family: Outfit, 
 .client-nav a:not([aria-current]):hover { background: #d3e6d4; color: var(--ink-outer); }
 
 .client-intro { display: grid; justify-items: start; gap: 12px; width: 100%; }
-.client-intro h1 { margin: 0; color: var(--ink-outer); font-size: clamp(2.1rem, 5vw, 3.5rem); font-weight: 690; line-height: 1.06; letter-spacing: -.05em; }
+.client-intro h1 { margin: 0; color: var(--ink-outer); font-size: 2.5rem; font-weight: 690; line-height: 1.06; letter-spacing: -.05em; }
 .client-intro h1:focus { outline: none; }
-.client-intro p { margin: 0; max-width: 33ch; color: var(--muted-outer); line-height: 1.5; font-size: 1.0625rem; }
+.client-intro p { margin: 0; max-width: 33ch; color: var(--muted-outer); line-height: 1.5; font-size: var(--type-heading); }
 .client-button {
   min-height: 44px;
   padding: 8px 14px;
@@ -59,7 +59,7 @@ body { background: var(--canvas); color: var(--ink-outer); font-family: Outfit, 
 }
 .client-button:hover { background: var(--panel); }
 .client-nav a:focus-visible, .client-button:focus-visible, .scenario-picker select:focus-visible { outline: 2px solid var(--outer-focus); outline-offset: 3px; }
-.client-footer { color: var(--muted-outer); margin: 0; font-size: .8125rem; }
+.client-footer { color: var(--muted-outer); margin: 0; font-size: var(--type-small); }
 
 .client-stage { min-width: 0; overflow: clip; overflow-clip-margin: 10px; }
 .device-slot {
@@ -216,7 +216,7 @@ body { background: var(--canvas); color: var(--ink-outer); font-family: Outfit, 
 .client-stage .app-scroll:not(:has(.deposit-action)):has(+ .app-footer:empty) { padding-bottom: calc(16px + var(--home-space)); }
 
 .scenario-picker { display: grid; width: min(100%, 340px); gap: 8px; margin-top: 8px; }
-.scenario-picker label { font-size: .875rem; font-weight: 630; color: var(--ink-outer); }
+.scenario-picker label { font-size: var(--type-ui); font-weight: 630; color: var(--ink-outer); }
 .scenario-picker select {
   appearance: none;
   color: var(--ink-outer);
@@ -228,7 +228,7 @@ body { background: var(--canvas); color: var(--ink-outer); font-family: Outfit, 
   background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%2340574b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center / 16px no-repeat;
   font: inherit;
 }
-.scenario-picker #scenario-note { font-size: .9375rem; }
+.scenario-picker #scenario-note { font-size: var(--type-ui); }
 
 .demo-dialog { color: var(--ink); }
 #estimate.receives { gap: 8px; margin-top: 13px; padding: 12px; }

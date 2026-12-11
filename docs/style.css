@@ -54,7 +54,7 @@ a { color: var(--deep); text-underline-offset: .16em; }
 .step-meter i.active { background: var(--accent); }
 .app-scroll { min-width: 0; overflow-y: auto; overscroll-behavior: contain; padding: 5px 23px 14px; scroll-padding-block: 12px; }
 .app-title { margin: 0; font-size: clamp(1.95rem, 8vw, 2.37rem); font-weight: 790; line-height: 1.06; letter-spacing: -.067em; }
-.app-copy { margin: 7px 0 0; color: var(--muted); font-size: .95rem; line-height: 1.4; }
+.app-copy { margin: 7px 0 0; color: var(--muted); font-size: var(--type-ui); line-height: 20px; }
 .app-footer { background: var(--paper); border-top: 1px solid #edf0f7; padding: 12px 23px max(14px, env(safe-area-inset-bottom)); }
 .app-footer:empty { display: none; }
 .action-note { color: var(--quiet); font-size: .8rem; line-height: 1.34; text-align: center; margin: 7px 0 0; }
@@ -67,7 +67,7 @@ a { color: var(--deep); text-underline-offset: .16em; }
 .primary:hover { background: var(--deep); }
 .secondary { min-height: 44px; margin-top: 7px; color: var(--deep); background: transparent; }
 .secondary:hover { background: var(--soft); }
-.quiet-button, .back-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 0; padding: 5px 8px; background: transparent; color: var(--deep); font-weight: 660; font-size: .87rem; border-radius: 10px; }
+.quiet-button, .back-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; border: 0; padding: 5px 8px; background: transparent; color: var(--deep); font-weight: 660; font-size: var(--type-ui); border-radius: 10px; }
 .quiet-button:hover, .back-button:hover { background: var(--soft); }
 
 .amount-area { margin-top: 17px; }
@@ -130,11 +130,11 @@ button.method-row:hover { border-color: #9cabe4; background: #f8faff; }
 .estimate-line strong { color: #203d2d; text-align: end; }
 .review-total-heading { display: flex; justify-content: space-between; align-items: center; gap: 7px; }
 .receipt { margin: 9px 0 0; }
-.receipt div { display: flex; align-items: baseline; justify-content: space-between; gap: 7px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .87rem; line-height: 1.35; }
+.receipt div { display: flex; align-items: baseline; justify-content: space-between; gap: 7px 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: var(--type-small); line-height: 16px; }
 .receipt dt { color: var(--muted); }
 .receipt dd { margin: 0; font-weight: 690; text-align: right; overflow-wrap: anywhere; }
 .status-block { margin-top: 15px; padding: 14px; border-radius: 16px; background: #eef2fb; }
-.status-block p { margin: 4px 0 0; color: inherit; font-size: .91rem; line-height: 1.45; }
+.status-block p { margin: 4px 0 0; color: inherit; font-size: var(--type-ui); line-height: 20px; }
 .status-block.success { background: #e9f8ef; color: #0c6245; }
 .status-block.error { background: #fff0f3; color: var(--red); }
 .status-block.warning { background: #fff3e0; color: #69430d; }
@@ -148,9 +148,9 @@ button.method-row:hover { border-color: #9cabe4; background: #f8faff; }
 .demo-dialog::backdrop { background: #191f3d71; }
 .demo-inner { padding: 16px 19px 19px; }
 .demo-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.demo-header h2 { font-size: 1.28rem; letter-spacing: -.035em; margin: 0; }
+.demo-header h2 { font-size: var(--type-amount); letter-spacing: -.035em; margin: 0; }
 .demo-states { display: grid; gap: 7px; margin: 10px 0 14px; }
-.demo-states button { min-height: 44px; padding: 6px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: .94rem; font-weight: 650; text-align: left; }
+.demo-states button { min-height: 44px; padding: 6px 12px; border-radius: 11px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: var(--type-ui); font-weight: 650; text-align: left; }
 .demo-states button:hover { background: var(--soft); }
 .demo-advanced summary { color: var(--deep); min-height: 44px; padding: 10px 0; font-size: .9rem; font-weight: 670; }
 .demo-controls { display: grid; gap: 6px; }
